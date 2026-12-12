@@ -71,7 +71,7 @@ That gives you the whole thing at http://127.0.0.1:3001.
 
 ### Putting it online for free
 
-I used Tailscale Funnel so I didn't need a server or a domain. Install Tailscale, turn on MagicDNS and HTTPS in its admin page, start the server, then run:
+I didn't deploy it yet, but we can use Tailscale Funnel so we don't need a server or a domain. We can install Tailscale, turn on MagicDNS and HTTPS in its admin page, start the server, then run:
 
 ```
 tailscale funnel --bg 3001
