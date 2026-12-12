@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import express, { NextFunction, Request, Response } from "express";
 import { decrypt, deriveKey, encrypt, Entry } from "./crypto";
 import { sendAccountExistsMail, sendCodeMail } from "./mail";
-import { Attempts, findUser, saveUser } from "./store";
+import { Attempts, closeStore, findUser, initStore, saveUser } from "./store";
 
 const MINUTE = 60_000;
 const SESSION_MS = 15 * MINUTE;
@@ -231,5 +231,16 @@ app.use((err: Error & { status?: number }, _req: Request, res: Response, _next: 
   res.status(status).json({ error: status === 500 ? "Something went wrong on the server" : err.message });
 });
 
+// Open the database before accepting requests (also imports an old vault.json once).
+initStore();
+
 const port = Number(process.env.PORT || 3001);
 app.listen(port, "127.0.0.1", () => console.log(`Vault server running on http://127.0.0.1:${port}`));
+
+// Close the database cleanly on Ctrl+C or when the process is stopped.
+function shutdown(): void {
+  closeStore();
+  process.exit(0);
+}
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);

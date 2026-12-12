@@ -15,14 +15,18 @@ export interface Sealed {
   data: string;
 }
 
-// A random key kept outside the data folder. Without it, a stolen vault.json
+// A random key kept outside the data folder. Without it, a stolen vault.db
 // cannot be used to guess PINs.
 const SECRET_FILE = path.resolve(__dirname, "../secret.key");
-const VAULT_FILE = path.resolve(__dirname, "../data/vault.json");
+// If either of these exists, accounts were already created with the current secret.key.
+const DATA_FILES = [
+  path.resolve(__dirname, "../data/vault.db"),
+  path.resolve(__dirname, "../data/vault.json"), // older versions stored accounts here
+];
 
 function loadSecret(): Buffer {
   if (!fs.existsSync(SECRET_FILE)) {
-    if (fs.existsSync(VAULT_FILE)) {
+    if (DATA_FILES.some((file) => fs.existsSync(file))) {
       throw new Error("secret.key is missing. Restore it, or delete the data folder to start over.");
     }
     fs.writeFileSync(SECRET_FILE, crypto.randomBytes(32), { mode: 0o600 });
